@@ -2,76 +2,72 @@ const fs = require('fs');
 const path = require('path');
 const { ZipArchive } = require('archiver');
 
-// Step 1: Delete any existing .zip files in the main directory
-const files = fs.readdirSync(__dirname);
-files.forEach(file => {
-    if (path.extname(file) === '.zip') {
+// What ships, relative to the repo root. Anything not listed stays out of the
+// zip. Repo-specific: adjust these lists when porting to another plugin.
+const REQUIRED = [
+    'wp-soli-faq-plugin.php',
+    'updater.php',
+    'readme.md',
+    'LICENSE',
+    'includes',
+    'build',
+];
+const OPTIONAL = [
+    'uninstall.php',
+    'languages',
+];
+
+// Never shipped, even inside a listed folder.
+const IGNORE = ['**/.DS_Store', '**/*.map', '**/node_modules/**'];
+
+fs.readdirSync(__dirname)
+    .filter(file => path.extname(file) === '.zip')
+    .forEach(file => {
         fs.unlinkSync(path.join(__dirname, file));
         console.log(`Deleted existing zip file: ${file}`);
-    }
-});
+    });
 
-// Step 2a: Read the readme.md file
+// This repo tracks the file as lowercase readme.md; the name must match exactly on Linux CI.
 const readmeContent = fs.readFileSync(path.join(__dirname, 'readme.md'), 'utf8');
-
-// Step 2b: Extract Plugin Name using regex
 const pluginNameMatch = readmeContent.match(/~Plugin Name:\s*(.+?)~/);
-
 if (!pluginNameMatch) {
-    throw new Error('Could not find Plugin Name in readme.md');
+    throw new Error('Could not find ~Plugin Name: ...~ in readme.md');
+}
+const zipFileName = `${pluginNameMatch[1].trim()}.zip`;
+
+const missing = REQUIRED.filter(entry => !fs.existsSync(path.join(__dirname, entry)));
+if (missing.length) {
+    throw new Error(`Missing required package entries (did the build run?): ${missing.join(', ')}`);
 }
 
-const pluginName = pluginNameMatch[1].trim();
-
-const zipFileName = `${pluginName}.zip`;
-const outputFilePath = path.join(__dirname, zipFileName);
-
-const output = fs.createWriteStream(outputFilePath);
+const output = fs.createWriteStream(path.join(__dirname, zipFileName));
 const archive = new ZipArchive({ zlib: { level: 9 } });
 
-// Log result
 output.on('close', () => {
-    console.log('---------------------------------');
-    console.log('BUILD SUCCESSFUL');
-    console.log(`${archive.pointer()} total bytes`);
-    console.log(`${zipFileName} has been created`);
-    console.log('---------------------------------');
+    console.log(`${zipFileName}: ${archive.pointer()} bytes`);
 });
-
-archive.on('error', function(err) {
+archive.on('error', err => {
     throw err;
 });
-
-archive.on('entry', function(entry) {
+archive.on('warning', err => {
+    throw err;
+});
+archive.on('entry', entry => {
     console.log(`Archiving file: ${entry.name}`);
 });
 
 archive.pipe(output);
 
-// Zip with exclusions
-archive.glob('**/*', {
-    cwd: __dirname,
-    ignore: [
-        'node_modules/**',
-        '**/node_modules/**',
-        'package.json',
-        'package-lock.json',
-        '.wp-env.json',
-        '.gitignore',
-        '*.zip',
-        'publish.js',
-        'bin/**',
-        'src/**',
-        'e2e/**',
-        'tests/**',
-        'test-results/**',
-        'playwright-report/**',
-        'playwright.config.js',
-        'artifacts/**',
-        'renovate.json',
-        'CLAUDE.md',
-        'todo.md',
-    ]
-});
+for (const entry of [...REQUIRED, ...OPTIONAL]) {
+    const full = path.join(__dirname, entry);
+    if (!fs.existsSync(full)) {
+        continue;
+    }
+    if (fs.statSync(full).isDirectory()) {
+        archive.glob('**/*', { cwd: full, ignore: IGNORE, nodir: true }, { prefix: entry });
+    } else {
+        archive.file(full, { name: entry });
+    }
+}
 
 archive.finalize();
