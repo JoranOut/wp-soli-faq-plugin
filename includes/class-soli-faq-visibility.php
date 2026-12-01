@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   disabled (has_archive => false), and a ?post_type= query gets the same 403
  * - The REST endpoints (collection and single, plus the topic terms)
  *   respond with HTTP 403, public or not
+ * - oEmbed returns nothing for a members-only FAQ
  * - The search block lists public FAQs only, or a login prompt when there
  *   are none
  *
@@ -30,13 +31,15 @@ class Visibility {
 		add_action( 'pre_get_posts', array( $this, 'hide_from_public_queries' ) );
 		add_action( 'template_redirect', array( $this, 'guard_front_end' ) );
 		add_filter( 'rest_request_before_callbacks', array( $this, 'guard_rest' ), 10, 3 );
+		add_filter( 'oembed_request_post_id', array( $this, 'guard_oembed' ) );
 	}
 
 	/**
 	 * Limit every logged-out query that targets only FAQs to public ones, or
 	 * strip the post type when the query mixes types (e.g. REST search):
 	 * the public flag is post meta, and a meta query would filter the other
-	 * types too.
+	 * types too. admin-ajax.php counts as is_admin() for anonymous callers
+	 * too, so only the login state decides.
 	 *
 	 * The main query is left alone entirely: single and archive get a 403
 	 * from guard_front_end() (emptying them here would turn that into a
@@ -44,7 +47,7 @@ class Visibility {
 	 * exclude_from_search flag in Post_Type.
 	 */
 	public function hide_from_public_queries( $query ) {
-		if ( is_admin() || is_user_logged_in() ) {
+		if ( is_user_logged_in() ) {
 			return;
 		}
 
@@ -114,13 +117,15 @@ class Visibility {
 	}
 
 	/**
-	 * 403 for logged-out REST requests to the FAQ routes. Logged-in
-	 * requests (cookie or application password) pass through untouched so the
+	 * 403 for logged-out REST requests to the FAQ and topic controllers.
+	 * Decided by the matched handler, not the route: core matches routes
+	 * case-insensitively, so /wp/v2/FAQS reaches the same controller.
+	 * Logged-in requests (cookie or application password) pass through so the
 	 * editor and the Query Loop preview keep working.
 	 *
 	 * @param mixed            $response Current response, null when nothing intervened yet.
-	 * @param array|callable   $handler  Route handler (unused).
-	 * @param \WP_REST_Request $request  The request.
+	 * @param array            $handler  Matched route handler.
+	 * @param \WP_REST_Request $request  The request (unused).
 	 * @return mixed
 	 */
 	public function guard_rest( $response, $handler, $request ) {
@@ -128,9 +133,9 @@ class Visibility {
 			return $response;
 		}
 
-		$route = $request->get_route();
-		if ( 0 !== strpos( $route, '/wp/v2/' . Post_Type::REST_BASE )
-			&& 0 !== strpos( $route, '/wp/v2/' . Post_Type::TAXONOMY_REST_BASE ) ) {
+		$callback = $handler['callback'] ?? null;
+		if ( ! is_array( $callback ) || ! is_object( $callback[0] ?? null )
+			|| ! in_array( $callback[0], self::rest_controllers(), true ) ) {
 			return $response;
 		}
 
@@ -139,5 +144,40 @@ class Visibility {
 			__( 'FAQs are only visible to members.', 'soli-faq' ),
 			array( 'status' => 403 )
 		);
+	}
+
+	/**
+	 * The controller instances core registered the FAQ and topic routes with.
+	 *
+	 * @return object[]
+	 */
+	private static function rest_controllers() {
+		$controllers = array();
+
+		$post_type = get_post_type_object( Post_Type::POST_TYPE );
+		if ( $post_type ) {
+			$controllers[] = $post_type->get_rest_controller();
+			$controllers[] = $post_type->get_revisions_rest_controller();
+			$controllers[] = $post_type->get_autosave_rest_controller();
+		}
+
+		$taxonomy = get_taxonomy( Post_Type::TAXONOMY );
+		if ( $taxonomy ) {
+			$controllers[] = $taxonomy->get_rest_controller();
+		}
+
+		return array_filter( $controllers );
+	}
+
+	/**
+	 * oEmbed resolves ?p=<id> without a query, so the pre_get_posts filter
+	 * never sees it. A members-only FAQ embeds as an unknown URL.
+	 */
+	public function guard_oembed( $post_id ) {
+		if ( is_user_logged_in() || Post_Type::POST_TYPE !== get_post_type( $post_id ) ) {
+			return $post_id;
+		}
+
+		return Post_Type::is_public( $post_id ) ? $post_id : 0;
 	}
 }

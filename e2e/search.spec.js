@@ -4,6 +4,8 @@ const { seedFixtures, loginAsAdmin, getRestNonce } = require('./helpers');
 const PARTY = 'Hoe organiseer ik een feestje of borrel voor mijn orkest?';
 const VOLUNTEER = 'Hoe kan ik mij inzetten voor de vereniging?';
 const PUBLIC = 'Waar vind ik het Muziekcentrum?';
+const PROTECTED = 'Beveiligde FAQ met wachtwoord';
+const PROTECTED_ANSWER = 'kluiscode';
 
 let fixtures;
 
@@ -24,6 +26,14 @@ test.describe('FAQ search block for members', () => {
 		await expect(results.filter({ hasText: 'Geheime FAQ voor leden' })).toHaveCount(1);
 		await expect(results.filter({ hasText: PUBLIC })).toHaveCount(1);
 		await expect(page.locator('.soli-faq-search__login-note')).toHaveCount(0);
+	});
+
+	test('leaves out a password-protected FAQ', async ({ page }) => {
+		await page.goto(fixtures.searchPageUrl);
+		await expect(page.locator('.soli-faq-search__result').first()).toBeVisible();
+		const html = await page.content();
+		expect(html).not.toContain(PROTECTED);
+		expect(html).not.toContain(PROTECTED_ANSWER);
 	});
 
 	test('filters live, ignores accents and highlights matches', async ({ page }) => {
@@ -112,6 +122,20 @@ test.describe('FAQ search block for logged-out visitors', () => {
 		expect(html).not.toContain(VOLUNTEER);
 		expect(html).not.toContain('Sociale Hygi');
 		expect(html).not.toContain('Geheime FAQ voor leden');
+	});
+
+	test('do not get a password-protected FAQ, public or not', async ({ page }) => {
+		await page.goto(fixtures.searchPageUrl);
+		await expect(page.locator('.soli-faq-search__result').first()).toBeVisible();
+		const html = await page.content();
+		expect(html).not.toContain(PROTECTED);
+		expect(html).not.toContain(PROTECTED_ANSWER);
+
+		// The FAQ itself still exists and asks for its password.
+		const single = await page.goto(fixtures.protectedFaqUrl);
+		expect(single.status()).toBe(200);
+		await expect(page.locator('input[name="post_password"]')).toBeVisible();
+		expect(await page.content()).not.toContain(PROTECTED_ANSWER);
 	});
 
 	test('get a 403 from the REST topics endpoint', async ({ page }) => {
