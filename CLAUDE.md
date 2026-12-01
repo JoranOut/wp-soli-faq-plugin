@@ -39,14 +39,15 @@ public filter in `Search::items()`. Do not re-implement checks elsewhere.
 
 | Surface | Logged out | How |
 |---|---|---|
-| Query Loop / secondary WP_Query | public FAQs only | `pre_get_posts` adds a `soli_faq_public = 1` meta query; a mixed-type query loses the FAQ post type instead, because the meta query would filter the other types too |
+| Query Loop / secondary WP_Query | public FAQs only | `pre_get_posts` adds a `soli_faq_public = 1` meta query; a mixed-type query loses the FAQ post type instead, because the meta query would filter the other types too. No `is_admin()` exemption: anonymous `admin-ajax.php` requests count as admin |
 | Single page | members-only: HTTP 403; public: 200 | `template_redirect` guard (`wp_die`), event-plugin pattern |
 | Archive | disabled | `has_archive => false`; the pretty URL (`/faq/`) 404s, and a `?post_type=soli_faq` query still hits the same 403 guard |
 | Site search | hidden, public ones too | `exclude_from_search => ! is_user_logged_in()` in the CPT registration (per request) |
-| REST collection + single | HTTP 403, public ones too | `rest_request_before_callbacks` on `/wp/v2/faqs*` |
-| REST topic terms | HTTP 403 | same filter, `/wp/v2/faq-topics*` |
+| REST collection + single | HTTP 403, public ones too | `rest_request_before_callbacks`, matched on the handler's controller (post type, revisions, autosaves), never on the route string: core matches routes case-insensitively, so `/wp/v2/FAQS` reaches the same handler |
+| REST topic terms | HTTP 403 | same filter, the taxonomy's controller |
+| oEmbed | members-only: 404; public: 200 | `oembed_request_post_id` returns 0; `?p=<id>` URLs skip WP_Query, so `pre_get_posts` alone misses them |
 | Topic term archive | none | taxonomy registered with `public => false`, `rewrite => false` |
-| Search block | public FAQs plus a login note; only a login prompt when none are public | `Search::items()` adds the same meta query; `render.php` picks prompt or note |
+| Search block | public FAQs plus a login note; only a login prompt when none are public | `Search::items()` adds the same meta query; `render.php` picks prompt or note. Password-protected FAQs are left out for everyone (`has_password => false`), since the block prints the full text |
 
 The main query for single/archive is deliberately *not* emptied in `pre_get_posts` —
 that would turn the 403 into a silent 404.
@@ -109,7 +110,11 @@ npm run i18n:build     # pot -> mo -> json (requires running wp-env)
 ```
 
 E2E fixtures are seeded by `e2e/fixtures/seed.php` via `wp eval-file`
-(idempotent), avoiding wp-env argument-quoting issues.
+(idempotent), avoiding wp-env argument-quoting issues. `e2e/fixtures/mu-plugins`
+is mapped into the tests environment only; it adds an anonymous admin-ajax
+action that runs a secondary FAQ query. `e2e/bypass.spec.js` uses `/wp-json/`
+as well as `?rest_route=`: wp-env 12 installs with pretty permalinks, and the
+spec's first test fails if `/wp-json/` stops reaching WordPress.
 
 ### Coding Standards
 

@@ -19,6 +19,9 @@
     },
     "tests": {
       "port": 8897,
+      "mappings": {
+        "wp-content/mu-plugins": "./e2e/fixtures/mu-plugins"
+      },
       "config": {
         "WP_DEBUG": true,
         "WP_DEBUG_DISPLAY": true,

@@ -31,7 +31,8 @@ class Search {
 
 	/**
 	 * Published FAQs the current visitor may read, most recently updated first.
-	 * Logged-out visitors get the public ones only.
+	 * Logged-out visitors get the public ones only. Password-protected FAQs
+	 * are left out for everyone: their text would land in the page unasked.
 	 *
 	 * @return array[]
 	 */
@@ -43,6 +44,7 @@ class Search {
 			'orderby'        => 'modified',
 			'order'          => 'DESC',
 			'no_found_rows'  => true,
+			'has_password'   => false,
 		);
 		if ( ! is_user_logged_in() ) {
 			$args['meta_query'] = array( self::public_clause() );

@@ -116,6 +116,27 @@ $public_faq_id = $found_public ? $found_public[0]->ID : wp_insert_post(
 );
 update_post_meta( $public_faq_id, 'soli_faq_public', true );
 
+// A public FAQ behind a post password: the search block must leave it out.
+$protected_title = 'Beveiligde FAQ met wachtwoord';
+$found_protected = get_posts(
+	array(
+		'post_type'   => 'soli_faq',
+		'post_status' => 'publish',
+		'title'       => $protected_title,
+		'numberposts' => 1,
+	)
+);
+$protected_faq_id = $found_protected ? $found_protected[0]->ID : wp_insert_post(
+	array(
+		'post_type'     => 'soli_faq',
+		'post_status'   => 'publish',
+		'post_title'    => $protected_title,
+		'post_password' => 'fluitketel',
+		'post_content'  => "<!-- wp:paragraph -->\n<p>De kluiscode hangt achter de piano.</p>\n<!-- /wp:paragraph -->",
+	)
+);
+update_post_meta( $protected_faq_id, 'soli_faq_public', true );
+
 $search_page_title = 'FAQ zoeken';
 $existing_search_page = get_posts(
 	array(
@@ -142,5 +163,6 @@ echo wp_json_encode(
 		'searchPageUrl' => get_permalink( $search_page_id ),
 		'publicFaqId'   => $public_faq_id,
 		'publicFaqUrl'  => get_permalink( $public_faq_id ),
+		'protectedFaqUrl' => get_permalink( $protected_faq_id ),
 	)
 );
