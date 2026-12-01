@@ -112,7 +112,9 @@ npm run i18n:build     # pot -> mo -> json (requires running wp-env)
 E2E fixtures are seeded by `e2e/fixtures/seed.php` via `wp eval-file`
 (idempotent), avoiding wp-env argument-quoting issues. `e2e/fixtures/mu-plugins`
 is mapped into the tests environment only; it adds an anonymous admin-ajax
-action that runs a secondary FAQ query. `e2e/bypass.spec.js` uses `/wp-json/`
+action that runs a secondary FAQ query, a GitHub releases mock
+(`mock-github-releases.php`) and `updater-probe.php`, which
+`e2e/updater-hardening.spec.js` uses to run the updater's hooks. `e2e/bypass.spec.js` uses `/wp-json/`
 as well as `?rest_route=`: wp-env 12 installs with pretty permalinks, and the
 spec's first test fails if `/wp-json/` stops reaching WordPress.
 
