@@ -3,8 +3,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Soli FAQ Plugin 0.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-soli-faq-plugin\n"
-"POT-Creation-Date: 2026-11-24T16:30:00+00:00\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-soli-faq-"
+"plugin\n"
+"POT-Creation-Date: 2026-12-25T19:21:42+00:00\n"
 "PO-Revision-Date: 2026-08-07 21:00+0100\n"
 "Last-Translator: Joran Out\n"
 "Language-Team: Dutch\n"
@@ -17,33 +18,45 @@ msgstr ""
 "X-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
-#: wp-soli-faq-plugin.php
+#: wp-soli-faq-plugin.php:6
 msgid "Soli FAQ Plugin"
 msgstr "Soli FAQ Plugin"
 
 #. Description of the plugin
-#: wp-soli-faq-plugin.php
-msgid "Members-only frequently asked questions (FAQs) post type for Soli sites, usable in the Query Loop block"
-msgstr "Berichttype voor veelgestelde vragen die alleen voor leden zichtbaar zijn, te gebruiken in het Query Loop-blok"
+#: wp-soli-faq-plugin.php:9
+msgid ""
+"Members-only frequently asked questions (FAQs) post type for Soli sites, "
+"usable in the Query Loop block"
+msgstr ""
+"Berichttype voor veelgestelde vragen die alleen voor leden zichtbaar zijn, "
+"te gebruiken in het Query Loop-blok"
 
 #. Author of the plugin
-#: wp-soli-faq-plugin.php
+#: wp-soli-faq-plugin.php:8
 msgid "Joran Out"
 msgstr "Joran Out"
 
 #. translators: %s: login URL
-#: build/search/render.php:30
+#: build/search/render.php:35
 #, php-format
-msgid "The frequently asked questions are for members only. <a href=\"%s\">Log in</a> to read them."
-msgstr "De veelgestelde vragen zijn alleen voor leden. <a href=\"%s\">Log in</a> om ze te lezen."
+msgid ""
+"The frequently asked questions are for members only. <a href=\"%s\">Log in</"
+"a> to read them."
+msgstr ""
+"De veelgestelde vragen zijn alleen voor leden. <a href=\"%s\">Log in</a> om "
+"ze te lezen."
 
 #. translators: %s: login URL
-#: build/search/render.php:43
+#: build/search/render.php:48
 #, php-format
-msgid "Some questions are for members only. <a href=\"%s\">Log in</a> to see them all."
-msgstr "Een deel van de vragen is alleen voor leden. <a href=\"%s\">Log in</a> om alles te zien."
+msgid ""
+"Some questions are for members only. <a href=\"%s\">Log in</a> to see them "
+"all."
+msgstr ""
+"Een deel van de vragen is alleen voor leden. <a href=\"%s\">Log in</a> om "
+"alles te zien."
 
-#: build/search/render.php:71 build/search/render.php:72
+#: build/search/render.php:81 build/search/render.php:82
 #, php-format
 msgid "%1$s question"
 msgid_plural "%1$s questions"
@@ -51,7 +64,7 @@ msgstr[0] "%1$s vraag"
 msgstr[1] "%1$s vragen"
 
 #. translators: 1: number of questions, 2: search query
-#: build/search/render.php:74 build/search/render.php:76
+#: build/search/render.php:84 build/search/render.php:86
 #, php-format
 msgid "%1$s question matching “%2$s”"
 msgid_plural "%1$s questions matching “%2$s”"
@@ -59,57 +72,75 @@ msgstr[0] "%1$s vraag met “%2$s”"
 msgstr[1] "%1$s vragen met “%2$s”"
 
 #. translators: %s: topic name
-#: build/search/render.php:78
+#: build/search/render.php:88
 #, php-format
 msgid "in %s"
 msgstr "in %s"
 
-#: build/search/render.php:79
+#: build/search/render.php:89
 msgid "show all topics"
 msgstr "alle onderwerpen tonen"
 
-#: build/search/render.php:80
+#: build/search/render.php:90
 msgid "Read the answer"
 msgstr "Lees het antwoord"
 
 #. translators: %s: date
-#: build/search/render.php:82
+#: build/search/render.php:92
 #, php-format
 msgid "Updated %s"
 msgstr "Bijgewerkt %s"
 
 #. translators: %s: search query
-#: build/search/render.php:84
+#: build/search/render.php:94
 #, php-format
 msgid "No questions matching “%s”"
 msgstr "Geen vragen met “%s”"
 
-#: build/search/render.php:85
+#: build/search/render.php:95
 msgid "Try a different or shorter word, or pick another topic."
 msgstr "Probeer een ander of korter woord, of kies een ander onderwerp."
 
-#: build/search/render.php:86
+#: build/search/render.php:96
 msgid "There are no frequently asked questions yet."
 msgstr "Er zijn nog geen veelgestelde vragen."
 
-#: build/search/render.php:105
+#: build/search/render.php:97
+msgid "Pages"
+msgstr "Pagina's"
+
+#: build/search/render.php:98
+msgid "Previous"
+msgstr "Vorige"
+
+#: build/search/render.php:99
+msgid "Next"
+msgstr "Volgende"
+
+#. translators: %s: page number
+#: build/search/render.php:101
+#, php-format
+msgid "Page %s"
+msgstr "Pagina %s"
+
+#: build/search/render.php:131
 msgid "Search the FAQs"
 msgstr "Zoek in de veelgestelde vragen"
 
-#: build/search/render.php:112
+#: build/search/render.php:138
 msgid "Search for a word, for example uniform or membership fee"
 msgstr "Zoek op een woord, bijvoorbeeld uniform of contributie"
 
-#: build/search/render.php:118
+#: build/search/render.php:144
 msgid "Search"
 msgstr "Zoeken"
 
-#: build/search/render.php:126 build/search/render.php:127
+#: build/search/render.php:152 build/search/render.php:153
 #: includes/class-soli-faq-post-type.php:77
 msgid "Topics"
 msgstr "Onderwerpen"
 
-#: build/search/render.php:134
+#: build/search/render.php:160
 msgid "All topics"
 msgstr "Alle onderwerpen"
 
@@ -213,6 +244,30 @@ msgstr "Instellingen"
 msgid "Show topic filter"
 msgstr "Onderwerpfilter tonen"
 
+#: build/search/index.js:1
+msgid "Show the whole answer"
+msgstr "Hele antwoord tonen"
+
+#: build/search/index.js:1
+msgid "Off: the summary with a link to the answer."
+msgstr "Uit: de samenvatting met een link naar het antwoord."
+
+#: build/search/index.js:1
+msgid "Show date of last update"
+msgstr "Datum van laatste wijziging tonen"
+
+#: build/search/index.js:1
+msgid "Show \"Read the answer\" link"
+msgstr "Link \"Lees het antwoord\" tonen"
+
+#: build/search/index.js:1
+msgid "Questions per page"
+msgstr "Vragen per pagina"
+
+#: build/search/index.js:1
+msgid "0 shows all questions on one page."
+msgstr "Bij 0 staan alle vragen op één pagina."
+
 #: build/search/block.json
 msgctxt "block title"
 msgid "FAQ search"
@@ -221,7 +276,9 @@ msgstr "FAQ zoeken"
 #: build/search/block.json
 msgctxt "block description"
 msgid "Search field, topic filter and results for the members-only FAQs."
-msgstr "Zoekveld, onderwerpfilter en resultaten voor de veelgestelde vragen voor leden."
+msgstr ""
+"Zoekveld, onderwerpfilter en resultaten voor de veelgestelde vragen voor "
+"leden."
 
 #: build/search/block.json
 msgctxt "block keyword"
