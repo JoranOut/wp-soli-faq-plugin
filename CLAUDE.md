@@ -4,9 +4,12 @@ Members-only frequently asked questions (FAQs) post type for Soli sites.
 
 ## Purpose
 
-1. **Post type** — registers `soli_faq` (rewrite slug `faq`), a plain
-   CPT with title, editor, excerpt, featured image and revisions. No custom tables,
-   no options, no migrations.
+1. **Post type** — registers `soli_faq` (rewrite slug `faq`, `with_front`
+   off so a `/blog/` permalink prefix does not apply: URLs are `/faq/<slug>/`), a
+   plain CPT with title, editor, excerpt, featured image and revisions. No custom
+   tables, no migrations. The one option, `soli_faq_rewrite_version`, makes
+   `maybe_flush_rewrites()` rebuild the rewrite rules once after an update that
+   changes them; bump `Post_Type::REWRITE_VERSION` when the rewrite args change.
 2. **Members-only by default** — a logged-out visitor never sees a members-only
    FAQ, on any surface. Editors can mark a FAQ public with the "Members only"
    toggle in the editor sidebar (post meta `soli_faq_public`). Any logged-in user
@@ -82,6 +85,14 @@ links work without JavaScript. It also embeds every FAQ as JSON (title, plain
 text, excerpt, topics, modified date). `view.js` reads that JSON, filters on each
 keystroke and keeps both parameters in the URL with `replaceState`, so the back
 button from an answer returns to the same search.
+
+Attributes: `showTopics`, `perPage` (0 = everything on one page; otherwise
+`?faq_page=` pages, reset to 1 on every new search or topic), `showAnswer` (the
+rendered answer instead of the excerpt, without a title link; search blocks
+inside an answer are dropped so it cannot render itself), `showUpdated` and
+`showReadMore` (ignored while `showAnswer` is on). The list runs in
+`menu_order`, then newest update first, so an imported set keeps its order.
+`Search::page_list()` and `pageList()` in `view.js` pick the same page numbers.
 
 PHP (`Search::filter()`) and JS (`filter()` in `view.js`) use the same rules:
 lowercase, accents stripped, every term of two or more characters must occur,

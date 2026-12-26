@@ -14,6 +14,7 @@ class Search {
 
 	const QUERY_VAR = 'faq_search';
 	const TOPIC_VAR = 'faq_topic';
+	const PAGE_VAR  = 'faq_page';
 
 	public function init() {
 		add_action( 'init', array( $this, 'register_block' ) );
@@ -30,18 +31,22 @@ class Search {
 	}
 
 	/**
-	 * Published FAQs the current visitor may read, most recently updated first.
-	 * Logged-out visitors get the public ones only.
+	 * Published FAQs the current visitor may read, in menu order (the order an
+	 * import gives them), then most recently updated first. Logged-out visitors
+	 * get the public ones only.
 	 *
+	 * @param bool $with_answer Add the rendered answer as `answer`.
 	 * @return array[]
 	 */
-	public static function items() {
+	public static function items( $with_answer = false ) {
 		$args = array(
 			'post_type'      => Post_Type::POST_TYPE,
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
-			'orderby'        => 'modified',
-			'order'          => 'DESC',
+			'orderby'        => array(
+				'menu_order' => 'ASC',
+				'modified'   => 'DESC',
+			),
 			'no_found_rows'  => true,
 		);
 		if ( ! is_user_logged_in() ) {
@@ -65,9 +70,33 @@ class Search {
 				'topics'  => is_array( $topics ) ? wp_list_pluck( $topics, 'slug' ) : array(),
 				'updated' => get_the_modified_date( '', $post ),
 			);
+			if ( $with_answer ) {
+				$items[ count( $items ) - 1 ]['answer'] = self::answer( $post->post_content );
+			}
 		}
 
 		return $items;
+	}
+
+	/**
+	 * Page numbers to link, with null for a gap: first, last and two either
+	 * side of the current page. Mirrors pageList() in view.js.
+	 *
+	 * @return array<int|null>
+	 */
+	public static function page_list( int $current, int $total ) {
+		$list = array();
+		$last = 0;
+		for ( $n = 1; $n <= $total; $n++ ) {
+			if ( 1 === $n || $total === $n || abs( $n - $current ) <= 2 ) {
+				if ( $last && $n - $last > 1 ) {
+					$list[] = null;
+				}
+				$list[] = $n;
+				$last   = $n;
+			}
+		}
+		return $list;
 	}
 
 	/**
@@ -183,6 +212,18 @@ class Search {
 
 	public static function normalize( string $text ) {
 		return mb_strtolower( remove_accents( $text ) );
+	}
+
+	/**
+	 * The answer rendered for the list. Search blocks are dropped, so an FAQ
+	 * that contains this block does not render itself.
+	 */
+	private static function answer( string $content ) {
+		$blocks = array_filter(
+			parse_blocks( $content ),
+			static fn( $block ) => 'soli-faq/search' !== $block['blockName']
+		);
+		return wptexturize( do_blocks( serialize_blocks( $blocks ) ) );
 	}
 
 	/**

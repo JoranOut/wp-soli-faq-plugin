@@ -17,11 +17,13 @@ class Post_Type {
 	const TAXONOMY  = 'soli_faq_topic';
 	const TAXONOMY_REST_BASE = 'faq-topics';
 	const PUBLIC_META = 'soli_faq_public';
+	const REWRITE_VERSION = '2';
 
 	public function init() {
 		add_action( 'init', array( $this, 'register_post_type' ), 0 );
 		add_action( 'init', array( $this, 'register_taxonomy' ), 0 );
 		add_action( 'init', array( $this, 'register_meta' ) );
+		add_action( 'init', array( $this, 'maybe_flush_rewrites' ), 99 );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_assets' ) );
 	}
 
@@ -60,7 +62,11 @@ class Post_Type {
 			'exclude_from_search' => ! is_user_logged_in(),
 			'publicly_queryable'  => true,
 			'capability_type'     => 'post',
-			'rewrite'             => array( 'slug' => 'faq' ),
+			// Without with_front the URL would inherit a /blog/ permalink prefix.
+			'rewrite'             => array(
+				'slug'       => 'faq',
+				'with_front' => false,
+			),
 			'show_in_rest'        => true,
 			'rest_base'           => self::REST_BASE,
 		);
@@ -72,6 +78,17 @@ class Post_Type {
 	 * Topics group FAQs in the search block. Not public: a term archive
 	 * would list FAQ titles to logged-out visitors.
 	 */
+	/**
+	 * A plugin update does not run the activation hook, so a site that has the
+	 * old /blog/faq/ rules gets them rebuilt once when REWRITE_VERSION changes.
+	 */
+	public function maybe_flush_rewrites() {
+		if ( get_option( 'soli_faq_rewrite_version' ) !== self::REWRITE_VERSION ) {
+			flush_rewrite_rules( false );
+			update_option( 'soli_faq_rewrite_version', self::REWRITE_VERSION );
+		}
+	}
+
 	public function register_taxonomy() {
 		$labels = array(
 			'name'          => __( 'Topics', 'soli-faq' ),

@@ -17,6 +17,22 @@
     "showTopics": {
       "type": "boolean",
       "default": true
+    },
+    "perPage": {
+      "type": "number",
+      "default": 0
+    },
+    "showAnswer": {
+      "type": "boolean",
+      "default": false
+    },
+    "showUpdated": {
+      "type": "boolean",
+      "default": true
+    },
+    "showReadMore": {
+      "type": "boolean",
+      "default": true
     }
   },
   "supports": {

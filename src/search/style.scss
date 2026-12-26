@@ -200,6 +200,79 @@
 	font: 1.0625rem/1.65 var(--soli-faq-serif);
 }
 
+.soli-faq-search__answer {
+	max-width: 68ch;
+	margin-top: 12px;
+	font: 1.0625rem/1.65 var(--soli-faq-serif);
+
+	> * {
+		margin-block: 0 0.9em;
+	}
+
+	> :last-child {
+		margin-bottom: 0;
+	}
+
+	ul,
+	ol {
+		padding-left: 1.3em;
+	}
+
+	a:not(.wp-element-button) {
+		color: var(--soli-faq-maroon);
+	}
+
+	.wp-block-buttons {
+		margin-top: 1.25em;
+	}
+}
+
+.soli-faq-search__main {
+	scroll-margin-top: 140px;
+}
+
+.soli-faq-search__pages {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 32px;
+	font: 600 0.875rem/1 var(--soli-faq-sans);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.soli-faq-search__page {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	height: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--soli-faq-sand);
+	border-radius: 999px;
+	color: var(--soli-faq-ink);
+	text-decoration: none;
+
+	&:hover {
+		border-color: var(--soli-faq-maroon);
+		color: var(--soli-faq-maroon);
+	}
+
+	&[aria-current] {
+		border-color: var(--soli-faq-maroon);
+		background: var(--soli-faq-maroon);
+		color: #fff;
+	}
+}
+
+.soli-faq-search__gap {
+	padding: 0 4px;
+	color: var(--soli-faq-muted);
+}
+
 .soli-faq-search__meta {
 	display: flex;
 	flex-wrap: wrap;

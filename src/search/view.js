@@ -121,6 +121,22 @@ function snippet( item, query, length = 220 ) {
 	);
 }
 
+// Same as Search::page_list() in PHP: first, last and two either side of the current page.
+function pageList( current, total ) {
+	const list = [];
+	let last = 0;
+	for ( let n = 1; n <= total; n++ ) {
+		if ( n === 1 || n === total || Math.abs( n - current ) <= 2 ) {
+			if ( last && n - last > 1 ) {
+				list.push( null );
+			}
+			list.push( n );
+			last = n;
+		}
+	}
+	return list;
+}
+
 function init( root ) {
 	const dataEl = root.querySelector( '.soli-faq-search__data' );
 	if ( ! dataEl ) {
@@ -136,6 +152,7 @@ function init( root ) {
 	const count = root.querySelector( '.soli-faq-search__count' );
 	const results = root.querySelector( '.soli-faq-search__results' );
 	const topicLinks = [ ...root.querySelectorAll( '.soli-faq-search__topic' ) ];
+	const pagesNav = root.querySelector( '.soli-faq-search__pages' );
 
 	const url = new URL( window.location.href );
 	let query = input.value;
@@ -143,6 +160,7 @@ function init( root ) {
 	if ( ! topicNames[ topic ] ) {
 		topic = '';
 	}
+	let page = Math.max( 1, parseInt( url.searchParams.get( data.pageVar ), 10 ) || 1 );
 
 	function syncUrl() {
 		const next = new URL( window.location.href );
@@ -152,6 +170,7 @@ function init( root ) {
 				: next.searchParams.delete( key );
 		set( data.queryVar, query.trim() );
 		set( data.topicVar, topic );
+		set( data.pageVar, page > 1 ? String( page ) : '' );
 		window.history.replaceState( null, '', next );
 	}
 
@@ -209,6 +228,15 @@ function init( root ) {
 
 		count.innerHTML = countLabel( hits.length, topicNames[ topic ] );
 
+		const pages = data.perPage
+			? Math.max( 1, Math.ceil( hits.length / data.perPage ) )
+			: 1;
+		page = Math.min( page, pages );
+		const shown = data.perPage
+			? hits.slice( ( page - 1 ) * data.perPage, page * data.perPage )
+			: hits;
+		renderPages( pages );
+
 		if ( ! hits.length ) {
 			results.innerHTML = `<li class="soli-faq-search__empty">
 				<h2 class="soli-faq-search__empty-title">${ escapeHtml(
@@ -220,7 +248,7 @@ function init( root ) {
 			return;
 		}
 
-		results.innerHTML = hits
+		results.innerHTML = shown
 			.map( ( item ) => {
 				const url = escapeHtml( item.url );
 				const topicsHtml = item.topics
@@ -230,24 +258,78 @@ function init( root ) {
 							`<span>${ escapeHtml( topicNames[ slug ] ) }</span>`
 					)
 					.join( '' );
-				return `<li class="soli-faq-search__result">
-					<h2 class="soli-faq-search__title"><a href="${ url }">${ highlight(
-						item.title,
-						query
-					) }</a></h2>
-					<p class="soli-faq-search__snippet">${ snippet( item, query ) }</p>
-					<div class="soli-faq-search__meta">${ topicsHtml }<span>${ escapeHtml(
-						format( i18n.updated, item.updated )
-					) }</span><a class="soli-faq-search__more" href="${ url }" tabindex="-1" aria-hidden="true">${ escapeHtml(
-						i18n.readAnswer
-					) } <span>→</span></a></div>
+				const body = data.showAnswer
+					? `<h2 class="soli-faq-search__title">${ highlight(
+							item.title,
+							query
+					  ) }</h2>
+					<div class="soli-faq-search__answer">${ item.answer }</div>`
+					: `<h2 class="soli-faq-search__title"><a href="${ url }">${ highlight(
+							item.title,
+							query
+					  ) }</a></h2>
+					<p class="soli-faq-search__snippet">${ snippet( item, query ) }</p>`;
+				const date = data.showDate
+					? `<span>${ escapeHtml(
+							format( i18n.updated, item.updated )
+					  ) }</span>`
+					: '';
+				const more = data.showMore
+					? `<a class="soli-faq-search__more" href="${ url }" tabindex="-1" aria-hidden="true">${ escapeHtml(
+							i18n.readAnswer
+					  ) } <span>→</span></a>`
+					: '';
+				return `<li class="soli-faq-search__result">${ body }
+					<div class="soli-faq-search__meta">${ topicsHtml }${ date }${ more }</div>
 				</li>`;
 			} )
 			.join( '' );
 	}
 
+	function renderPages( pages ) {
+		if ( ! pagesNav ) {
+			return;
+		}
+		pagesNav.hidden = pages < 2;
+		if ( pages < 2 ) {
+			pagesNav.innerHTML = '';
+			return;
+		}
+		const link = ( n, label, extra = '' ) =>
+			`<a class="soli-faq-search__page${ extra }" href="#" data-page="${ n }"${
+				n === page && ! extra ? ' aria-current="page"' : ''
+			}${
+				extra
+					? ''
+					: ` aria-label="${ escapeHtml( format( i18n.page, n ) ) }"`
+			}>${ label }</a>`;
+		pagesNav.innerHTML =
+			( page > 1
+				? link(
+						page - 1,
+						`← ${ escapeHtml( i18n.previous ) }`,
+						' soli-faq-search__page--step'
+				  )
+				: '' ) +
+			pageList( page, pages )
+				.map( ( n ) =>
+					n === null
+						? '<span class="soli-faq-search__gap">…</span>'
+						: link( n, n.toLocaleString() )
+				)
+				.join( '' ) +
+			( page < pages
+				? link(
+						page + 1,
+						`${ escapeHtml( i18n.next ) } →`,
+						' soli-faq-search__page--step'
+				  )
+				: '' );
+	}
+
 	input.addEventListener( 'input', () => {
 		query = input.value;
+		page = 1;
 		render();
 		syncUrl();
 	} );
@@ -255,6 +337,7 @@ function init( root ) {
 	form.addEventListener( 'submit', ( event ) => {
 		event.preventDefault();
 		query = input.value;
+		page = 1;
 		render();
 		syncUrl();
 	} );
@@ -262,6 +345,18 @@ function init( root ) {
 	root.addEventListener( 'click', ( event ) => {
 		const link = event.target.closest( '.soli-faq-search__topic' );
 		const clear = event.target.closest( '.soli-faq-search__clear-topic' );
+		const pageLink = event.target.closest( '.soli-faq-search__page' );
+		if ( pageLink ) {
+			event.preventDefault();
+			page = parseInt( pageLink.dataset.page, 10 ) || 1;
+			render();
+			syncUrl();
+			const top = root.querySelector( '.soli-faq-search__main' );
+			if ( top.getBoundingClientRect().top < 0 ) {
+				top.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+			}
+			return;
+		}
 		if ( link ) {
 			event.preventDefault();
 			if ( link.getAttribute( 'aria-disabled' ) === 'true' ) {
@@ -274,6 +369,7 @@ function init( root ) {
 			return;
 		}
 		form.querySelector( 'input[type="hidden"]' )?.remove();
+		page = 1;
 		render();
 		syncUrl();
 	} );

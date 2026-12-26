@@ -2,47 +2,47 @@
 # This file is distributed under the same license as the Soli FAQ Plugin plugin.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-25T19:21:42+00:00\n"
 "Project-Id-Version: Soli FAQ Plugin 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-soli-faq-plugin\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T16:30:00+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: soli-faq\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: wp-soli-faq-plugin.php
+#: wp-soli-faq-plugin.php:6
 msgid "Soli FAQ Plugin"
 msgstr ""
 
 #. Description of the plugin
-#: wp-soli-faq-plugin.php
+#: wp-soli-faq-plugin.php:9
 msgid "Members-only frequently asked questions (FAQs) post type for Soli sites, usable in the Query Loop block"
 msgstr ""
 
 #. Author of the plugin
-#: wp-soli-faq-plugin.php
+#: wp-soli-faq-plugin.php:8
 msgid "Joran Out"
 msgstr ""
 
 #. translators: %s: login URL
-#: build/search/render.php:30
+#: build/search/render.php:35
 #, php-format
 msgid "The frequently asked questions are for members only. <a href=\"%s\">Log in</a> to read them."
 msgstr ""
 
 #. translators: %s: login URL
-#: build/search/render.php:43
+#: build/search/render.php:48
 #, php-format
 msgid "Some questions are for members only. <a href=\"%s\">Log in</a> to see them all."
 msgstr ""
 
-#: build/search/render.php:71
-#: build/search/render.php:72
+#: build/search/render.php:81
+#: build/search/render.php:82
 #, php-format
 msgid "%1$s question"
 msgid_plural "%1$s questions"
@@ -50,8 +50,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of questions, 2: search query
-#: build/search/render.php:74
-#: build/search/render.php:76
+#: build/search/render.php:84
+#: build/search/render.php:86
 #, php-format
 msgid "%1$s question matching “%2$s”"
 msgid_plural "%1$s questions matching “%2$s”"
@@ -59,58 +59,76 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: topic name
-#: build/search/render.php:78
+#: build/search/render.php:88
 #, php-format
 msgid "in %s"
 msgstr ""
 
-#: build/search/render.php:79
+#: build/search/render.php:89
 msgid "show all topics"
 msgstr ""
 
-#: build/search/render.php:80
+#: build/search/render.php:90
 msgid "Read the answer"
 msgstr ""
 
 #. translators: %s: date
-#: build/search/render.php:82
+#: build/search/render.php:92
 #, php-format
 msgid "Updated %s"
 msgstr ""
 
 #. translators: %s: search query
-#: build/search/render.php:84
+#: build/search/render.php:94
 #, php-format
 msgid "No questions matching “%s”"
 msgstr ""
 
-#: build/search/render.php:85
+#: build/search/render.php:95
 msgid "Try a different or shorter word, or pick another topic."
 msgstr ""
 
-#: build/search/render.php:86
+#: build/search/render.php:96
 msgid "There are no frequently asked questions yet."
 msgstr ""
 
-#: build/search/render.php:105
+#: build/search/render.php:97
+msgid "Pages"
+msgstr ""
+
+#: build/search/render.php:98
+msgid "Previous"
+msgstr ""
+
+#: build/search/render.php:99
+msgid "Next"
+msgstr ""
+
+#. translators: %s: page number
+#: build/search/render.php:101
+#, php-format
+msgid "Page %s"
+msgstr ""
+
+#: build/search/render.php:131
 msgid "Search the FAQs"
 msgstr ""
 
-#: build/search/render.php:112
+#: build/search/render.php:138
 msgid "Search for a word, for example uniform or membership fee"
 msgstr ""
 
-#: build/search/render.php:118
+#: build/search/render.php:144
 msgid "Search"
 msgstr ""
 
-#: build/search/render.php:126
-#: build/search/render.php:127
+#: build/search/render.php:152
+#: build/search/render.php:153
 #: includes/class-soli-faq-post-type.php:77
 msgid "Topics"
 msgstr ""
 
-#: build/search/render.php:134
+#: build/search/render.php:160
 msgid "All topics"
 msgstr ""
 
@@ -213,6 +231,30 @@ msgstr ""
 
 #: build/search/index.js:1
 msgid "Show topic filter"
+msgstr ""
+
+#: build/search/index.js:1
+msgid "Show the whole answer"
+msgstr ""
+
+#: build/search/index.js:1
+msgid "Off: the summary with a link to the answer."
+msgstr ""
+
+#: build/search/index.js:1
+msgid "Show date of last update"
+msgstr ""
+
+#: build/search/index.js:1
+msgid "Show \"Read the answer\" link"
+msgstr ""
+
+#: build/search/index.js:1
+msgid "Questions per page"
+msgstr ""
+
+#: build/search/index.js:1
+msgid "0 shows all questions on one page."
 msgstr ""
 
 #: build/search/block.json

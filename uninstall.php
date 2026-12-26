@@ -26,5 +26,6 @@ foreach ( $soli_faq_active as $soli_faq_active_file ) {
 }
 unset( $soli_faq_active, $soli_faq_active_file );
 
-// The plugin stores no options and creates no tables. Published FAQs
-// are intentionally left in the database so nothing is lost on uninstall.
+// The only option is the rewrite marker. Published FAQs are intentionally
+// left in the database so nothing is lost on uninstall.
+delete_option( 'soli_faq_rewrite_version' );
