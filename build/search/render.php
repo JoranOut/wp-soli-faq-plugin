@@ -16,7 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $soli_faq_wrapper = get_block_wrapper_attributes();
 
-$soli_faq_items     = Search::items();
+$soli_faq_per_page    = max( 0, (int) ( $attributes['perPage'] ?? 0 ) );
+$soli_faq_show_answer = ! empty( $attributes['showAnswer'] );
+$soli_faq_show_date   = $attributes['showUpdated'] ?? true;
+$soli_faq_show_more   = ( $attributes['showReadMore'] ?? true ) && ! $soli_faq_show_answer;
+
+$soli_faq_items     = Search::items( $soli_faq_show_answer );
 $soli_faq_logged_in = is_user_logged_in();
 $soli_faq_login_url = wp_login_url( get_permalink() ?: home_url( '/' ) );
 
@@ -50,6 +55,7 @@ $soli_faq_login_note = ! $soli_faq_logged_in && Search::has_members_only()
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only GET search
 $soli_faq_query = isset( $_GET[ Search::QUERY_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ Search::QUERY_VAR ] ) ) : '';
 $soli_faq_topic = isset( $_GET[ Search::TOPIC_VAR ] ) ? sanitize_key( wp_unslash( $_GET[ Search::TOPIC_VAR ] ) ) : '';
+$soli_faq_page  = isset( $_GET[ Search::PAGE_VAR ] ) ? max( 1, absint( $_GET[ Search::PAGE_VAR ] ) ) : 1;
 // phpcs:enable
 
 $soli_faq_show_topics = ! empty( $attributes['showTopics'] );
@@ -64,7 +70,11 @@ $soli_faq_hits    = $soli_faq_topic
 	? array_values( array_filter( $soli_faq_matches, static fn( $item ) => in_array( $soli_faq_topic, $item['topics'], true ) ) )
 	: $soli_faq_matches;
 
-$soli_faq_base = remove_query_arg( array( Search::QUERY_VAR, Search::TOPIC_VAR ) );
+$soli_faq_pages = $soli_faq_per_page ? max( 1, (int) ceil( count( $soli_faq_hits ) / $soli_faq_per_page ) ) : 1;
+$soli_faq_page  = min( $soli_faq_page, $soli_faq_pages );
+$soli_faq_shown = $soli_faq_per_page ? array_slice( $soli_faq_hits, ( $soli_faq_page - 1 ) * $soli_faq_per_page, $soli_faq_per_page ) : $soli_faq_hits;
+
+$soli_faq_base = remove_query_arg( array( Search::QUERY_VAR, Search::TOPIC_VAR, Search::PAGE_VAR ) );
 $soli_faq_id   = wp_unique_id( 'soli-faq-search-' );
 
 $soli_faq_i18n = array(
@@ -84,6 +94,22 @@ $soli_faq_i18n = array(
 	'emptyTitle'     => __( 'No questions matching “%s”', 'soli-faq' ),
 	'emptyText'      => __( 'Try a different or shorter word, or pick another topic.', 'soli-faq' ),
 	'none'           => __( 'There are no frequently asked questions yet.', 'soli-faq' ),
+	'pages'          => __( 'Pages', 'soli-faq' ),
+	'previous'       => __( 'Previous', 'soli-faq' ),
+	'next'           => __( 'Next', 'soli-faq' ),
+	/* translators: %s: page number */
+	'page'           => __( 'Page %s', 'soli-faq' ),
+);
+
+$soli_faq_page_url = static fn( int $n ) => add_query_arg(
+	array_filter(
+		array(
+			Search::QUERY_VAR => $soli_faq_query,
+			Search::TOPIC_VAR => $soli_faq_topic,
+			Search::PAGE_VAR  => $n > 1 ? $n : '',
+		)
+	),
+	$soli_faq_base
 );
 
 $soli_faq_count_label = static function ( int $count, string $query, string $topic_name ) use ( $soli_faq_i18n ) {
@@ -176,22 +202,48 @@ $soli_faq_count_label = static function ( int $count, string $query, string $top
 						<p class="soli-faq-search__empty-text"><?php echo esc_html( $soli_faq_i18n['emptyText'] ); ?></p>
 					</li>
 				<?php endif; ?>
-				<?php foreach ( $soli_faq_hits as $soli_faq_item ) : ?>
+				<?php foreach ( $soli_faq_shown as $soli_faq_item ) : ?>
 					<li class="soli-faq-search__result">
-						<h2 class="soli-faq-search__title"><a href="<?php echo esc_url( $soli_faq_item['url'] ); ?>"><?php echo esc_html( $soli_faq_item['title'] ); ?></a></h2>
-						<p class="soli-faq-search__snippet"><?php echo esc_html( $soli_faq_item['excerpt'] ); ?></p>
+						<?php if ( $soli_faq_show_answer ) : ?>
+							<h2 class="soli-faq-search__title"><?php echo esc_html( $soli_faq_item['title'] ); ?></h2>
+							<div class="soli-faq-search__answer"><?php echo wp_kses_post( $soli_faq_item['answer'] ); ?></div>
+						<?php else : ?>
+							<h2 class="soli-faq-search__title"><a href="<?php echo esc_url( $soli_faq_item['url'] ); ?>"><?php echo esc_html( $soli_faq_item['title'] ); ?></a></h2>
+							<p class="soli-faq-search__snippet"><?php echo esc_html( $soli_faq_item['excerpt'] ); ?></p>
+						<?php endif; ?>
 						<div class="soli-faq-search__meta">
 							<?php foreach ( $soli_faq_item['topics'] as $soli_faq_slug ) : ?>
 								<?php if ( isset( $soli_faq_topic_names[ $soli_faq_slug ] ) ) : ?>
 									<span><?php echo esc_html( $soli_faq_topic_names[ $soli_faq_slug ] ); ?></span>
 								<?php endif; ?>
 							<?php endforeach; ?>
-							<span><?php echo esc_html( sprintf( $soli_faq_i18n['updated'], $soli_faq_item['updated'] ) ); ?></span>
-							<a class="soli-faq-search__more" href="<?php echo esc_url( $soli_faq_item['url'] ); ?>" tabindex="-1" aria-hidden="true"><?php echo esc_html( $soli_faq_i18n['readAnswer'] ); ?> <span>→</span></a>
+							<?php if ( $soli_faq_show_date ) : ?>
+								<span><?php echo esc_html( sprintf( $soli_faq_i18n['updated'], $soli_faq_item['updated'] ) ); ?></span>
+							<?php endif; ?>
+							<?php if ( $soli_faq_show_more ) : ?>
+								<a class="soli-faq-search__more" href="<?php echo esc_url( $soli_faq_item['url'] ); ?>" tabindex="-1" aria-hidden="true"><?php echo esc_html( $soli_faq_i18n['readAnswer'] ); ?> <span>→</span></a>
+							<?php endif; ?>
 						</div>
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<nav class="soli-faq-search__pages" aria-label="<?php echo esc_attr( $soli_faq_i18n['pages'] ); ?>"<?php echo $soli_faq_pages > 1 ? '' : ' hidden'; ?>>
+				<?php if ( $soli_faq_pages > 1 ) : ?>
+					<?php if ( $soli_faq_page > 1 ) : ?>
+						<a class="soli-faq-search__page soli-faq-search__page--step" href="<?php echo esc_url( $soli_faq_page_url( $soli_faq_page - 1 ) ); ?>" data-page="<?php echo esc_attr( $soli_faq_page - 1 ); ?>">← <?php echo esc_html( $soli_faq_i18n['previous'] ); ?></a>
+					<?php endif; ?>
+					<?php foreach ( Search::page_list( $soli_faq_page, $soli_faq_pages ) as $soli_faq_n ) : ?>
+						<?php if ( null === $soli_faq_n ) : ?>
+							<span class="soli-faq-search__gap">…</span>
+						<?php else : ?>
+							<a class="soli-faq-search__page" href="<?php echo esc_url( $soli_faq_page_url( $soli_faq_n ) ); ?>" data-page="<?php echo esc_attr( $soli_faq_n ); ?>" aria-label="<?php echo esc_attr( sprintf( $soli_faq_i18n['page'], $soli_faq_n ) ); ?>"<?php echo $soli_faq_n === $soli_faq_page ? ' aria-current="page"' : ''; ?>><?php echo esc_html( number_format_i18n( $soli_faq_n ) ); ?></a>
+						<?php endif; ?>
+					<?php endforeach; ?>
+					<?php if ( $soli_faq_page < $soli_faq_pages ) : ?>
+						<a class="soli-faq-search__page soli-faq-search__page--step" href="<?php echo esc_url( $soli_faq_page_url( $soli_faq_page + 1 ) ); ?>" data-page="<?php echo esc_attr( $soli_faq_page + 1 ); ?>"><?php echo esc_html( $soli_faq_i18n['next'] ); ?> →</a>
+					<?php endif; ?>
+				<?php endif; ?>
+			</nav>
 		</section>
 	</div>
 
@@ -202,6 +254,11 @@ $soli_faq_count_label = static function ( int $count, string $query, string $top
 				'topics'    => $soli_faq_topics,
 				'queryVar'  => Search::QUERY_VAR,
 				'topicVar'  => Search::TOPIC_VAR,
+				'pageVar'   => Search::PAGE_VAR,
+				'perPage'   => $soli_faq_per_page,
+				'showAnswer' => $soli_faq_show_answer,
+				'showDate'  => (bool) $soli_faq_show_date,
+				'showMore'  => (bool) $soli_faq_show_more,
 				'i18n'      => $soli_faq_i18n,
 			),
 			JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE
