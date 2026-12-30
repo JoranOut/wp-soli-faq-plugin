@@ -18,6 +18,8 @@ Members-only frequently asked questions (FAQs) post type for Soli sites.
    variation of `core/query`, so editors drop the latest FAQs on any page.
 4. **Search block** — `soli-faq/search` lists every FAQ with a search field and
    a topic filter (`soli_faq_topic` taxonomy).
+5. **List block** — `soli-faq/list` shows the FAQs of one topic as `<details>`
+   elements, question as summary and the whole answer inside.
 
 ## Architecture
 
@@ -26,9 +28,10 @@ wp-soli-faq-plugin.php               constants, textdomain, GitHub updater
 ├── includes/
 │   ├── class-soli-faq-post-type.php   # CPT, topic taxonomy, public meta, editor script enqueue
 │   ├── class-soli-faq-visibility.php  # all logged-out hiding
-│   └── class-soli-faq-search.php      # search block registration, data, PHP matching
+│   └── class-soli-faq-search.php      # search + list block registration, data, PHP matching
 ├── src/index.js  →  build/index.js    # core/query block variation + members-only toggle (src/members-only.js)
-└── src/search/   →  build/search/     # soli-faq/search block (render.php, view.js)
+├── src/search/   →  build/search/     # soli-faq/search block (render.php, view.js)
+└── src/list/     →  build/list/       # soli-faq/list block (render.php, no view script)
 ```
 
 `webpack.config.js` adds `src/index.js` as an extra entry. Without it wp-scripts
@@ -50,6 +53,7 @@ public filter in `Search::items()`. Do not re-implement checks elsewhere.
 | REST topic terms | HTTP 403 | same filter, the taxonomy's controller |
 | oEmbed | members-only: 404; public: 200 | `oembed_request_post_id` returns 0; `?p=<id>` URLs skip WP_Query, so `pre_get_posts` alone misses them |
 | Topic term archive | none | taxonomy registered with `public => false`, `rewrite => false` |
+| List block | public FAQs only; renders nothing when none are left, no login note | `Search::items()`, filtered on the `topic` attribute in `render.php` |
 | Search block | public FAQs plus a login note; only a login prompt when none are public | `Search::items()` adds the same meta query; `render.php` picks prompt or note. Password-protected FAQs are left out for everyone (`has_password => false`), since the block prints the full text |
 
 The main query for single/archive is deliberately *not* emptied in `pre_get_posts` —
@@ -109,6 +113,16 @@ only looks in `WP_LANG_DIR`.
 
 Styling uses the theme presets (`--wp--preset--color--maroon` and so on) with the
 Soli values as fallback, and container queries on the block itself.
+
+## List block
+
+`soli-faq/list` is a dynamic block with `topic` (a `soli_faq_topic` slug, empty
+for all), `limit` (0 for all) and `openFirst`. It reuses `Search::items( true )`,
+so order, visibility and the password rule match the search block. Each FAQ
+renders as `<details class="wp-block-details soli-faq-list__item">`, so a theme
+that styles `core/details` styles these too. The block's own CSS only stacks the
+items with a gap. The topic is stored as a slug, not a term id, so the same block
+markup works on every site.
 
 ## Development
 

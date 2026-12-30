@@ -33,6 +33,9 @@ The **FAQ search** block (`soli-faq/search`) shows a search field, a topic filte
 and the matching questions. Assign topics under FAQs → Topics. Logged-out
 visitors see the public questions and a login link for the rest.
 
+The **FAQ list** block (`soli-faq/list`) shows the questions of one topic,
+each folding open to its answer. Pick the topic in the block sidebar.
+
 The plugin adds a preconfigured **FAQs** variation of the core Query
 Loop block, so editors can drop the latest FAQs on any (members) page.
 
@@ -41,6 +44,7 @@ Loop block, so editors can drop the latest FAQs on any (members) page.
 - `soli_faq` custom post type (title, editor, excerpt, featured image, revisions)
 - Members-only visibility on every surface: queries, single page, archive, search, REST
 - "FAQs" Query Loop block variation
+- FAQ search block and FAQ list block (one topic, fold-open answers)
 - Translations for `nl_NL` and `en_US`
 - Automatic updates via GitHub releases
 

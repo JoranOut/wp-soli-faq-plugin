@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers the FAQ search block and supplies its data. Matching mirrors
+ * Registers the FAQ search and list blocks and supplies their data. Matching mirrors
  * src/search/view.js, so a search without JavaScript returns the same list.
  */
 class Search {
@@ -21,12 +21,14 @@ class Search {
 	}
 
 	public function register_block() {
-		$block = register_block_type( SOLI_FAQ__PLUGIN_DIR_PATH . 'build/search' );
+		foreach ( array( 'search', 'list' ) as $name ) {
+			$block = register_block_type( SOLI_FAQ__PLUGIN_DIR_PATH . 'build/' . $name );
 
-		// block.json registration only looks in WP_LANG_DIR for the editor
-		// strings; this plugin ships its JSON translations in /languages.
-		foreach ( $block ? $block->editor_script_handles : array() as $handle ) {
-			wp_set_script_translations( $handle, 'soli-faq', SOLI_FAQ__PLUGIN_DIR_PATH . 'languages' );
+			// block.json registration only looks in WP_LANG_DIR for the editor
+			// strings; this plugin ships its JSON translations in /languages.
+			foreach ( $block ? $block->editor_script_handles : array() as $handle ) {
+				wp_set_script_translations( $handle, 'soli-faq', SOLI_FAQ__PLUGIN_DIR_PATH . 'languages' );
+			}
 		}
 	}
 

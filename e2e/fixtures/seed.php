@@ -155,8 +155,27 @@ $search_page_id = $existing_search_page ? $existing_search_page[0]->ID : wp_inse
 	)
 );
 
+$list_page_title = 'FAQ lijst vrijwilligers';
+$existing_list_page = get_posts(
+	array(
+		'post_type'   => 'page',
+		'post_status' => 'publish',
+		'title'       => $list_page_title,
+		'numberposts' => 1,
+	)
+);
+$list_page_id = $existing_list_page ? $existing_list_page[0]->ID : wp_insert_post(
+	array(
+		'post_type'    => 'page',
+		'post_status'  => 'publish',
+		'post_title'   => $list_page_title,
+		'post_content' => '<!-- wp:soli-faq/list {"topic":"vrijwilligers","openFirst":true} /-->',
+	)
+);
+
 echo wp_json_encode(
 	array(
+		'listPageUrl' => get_permalink( $list_page_id ),
 		'faqId'  => $faq_id,
 		'faqUrl' => get_permalink( $faq_id ),
 		'pageUrl' => get_permalink( $page_id ),
