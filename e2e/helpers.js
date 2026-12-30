@@ -52,7 +52,7 @@ async function getRestNonce(page) {
  */
 const FATAL = /Fatal error|Parse error/i;
 const OWN_FILES =
-	/(Warning|Notice|Deprecated):[^\n]*(wp-soli-faq-plugin\.php|updater\.php|class-soli-faq-(post-type|visibility|search)\.php|search\/render\.php)/i;
+	/(Warning|Notice|Deprecated):[^\n]*(wp-soli-faq-plugin\.php|updater\.php|class-soli-faq-(post-type|visibility|search)\.php|(search|list)\/render\.php)/i;
 
 async function expectNoPhpErrors(page) {
 	// textContent, never innerText. innerText reflects *rendered* text, so it

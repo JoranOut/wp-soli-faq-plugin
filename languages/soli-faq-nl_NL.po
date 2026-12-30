@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Soli FAQ Plugin 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-soli-faq-"
 "plugin\n"
-"POT-Creation-Date: 2026-12-25T19:21:42+00:00\n"
+"POT-Creation-Date: 2026-12-30T12:50:27+00:00\n"
 "PO-Revision-Date: 2026-08-07 21:00+0100\n"
 "Last-Translator: Joran Out\n"
 "Language-Team: Dutch\n"
@@ -136,87 +136,87 @@ msgid "Search"
 msgstr "Zoeken"
 
 #: build/search/render.php:152 build/search/render.php:153
-#: includes/class-soli-faq-post-type.php:77
+#: includes/class-soli-faq-post-type.php:94
 msgid "Topics"
 msgstr "Onderwerpen"
 
-#: build/search/render.php:160
+#: build/search/render.php:160 build/list/index.js:1
 msgid "All topics"
 msgstr "Alle onderwerpen"
 
-#: includes/class-soli-faq-post-type.php:30 build/index.js:1
+#: includes/class-soli-faq-post-type.php:32 build/index.js:1
 msgid "FAQs"
 msgstr "FAQ's"
 
-#: includes/class-soli-faq-post-type.php:31
+#: includes/class-soli-faq-post-type.php:33
 msgid "FAQ"
 msgstr "FAQ"
 
-#: includes/class-soli-faq-post-type.php:32
+#: includes/class-soli-faq-post-type.php:34
 msgid "Add FAQ"
 msgstr "FAQ toevoegen"
 
-#: includes/class-soli-faq-post-type.php:33
+#: includes/class-soli-faq-post-type.php:35
 msgid "Add New FAQ"
 msgstr "Nieuwe FAQ toevoegen"
 
-#: includes/class-soli-faq-post-type.php:34
+#: includes/class-soli-faq-post-type.php:36
 msgid "View FAQ"
 msgstr "FAQ bekijken"
 
-#: includes/class-soli-faq-post-type.php:35
+#: includes/class-soli-faq-post-type.php:37
 msgid "Edit FAQ"
 msgstr "FAQ bewerken"
 
-#: includes/class-soli-faq-post-type.php:36
+#: includes/class-soli-faq-post-type.php:38
 msgid "Insert into FAQ"
 msgstr "In FAQ invoegen"
 
-#: includes/class-soli-faq-post-type.php:37
+#: includes/class-soli-faq-post-type.php:39
 msgid "Search FAQs"
 msgstr "FAQ's zoeken"
 
-#: includes/class-soli-faq-post-type.php:38
+#: includes/class-soli-faq-post-type.php:40
 msgid "No FAQs Found"
 msgstr "Geen FAQ's gevonden"
 
-#: includes/class-soli-faq-post-type.php:46
+#: includes/class-soli-faq-post-type.php:48
 msgid "Members-only frequently asked questions"
 msgstr "Veelgestelde vragen alleen voor leden"
 
-#: includes/class-soli-faq-post-type.php:78
+#: includes/class-soli-faq-post-type.php:95 build/list/index.js:1
 msgid "Topic"
 msgstr "Onderwerp"
 
-#: includes/class-soli-faq-post-type.php:79
+#: includes/class-soli-faq-post-type.php:96
 msgid "All Topics"
 msgstr "Alle onderwerpen"
 
-#: includes/class-soli-faq-post-type.php:80
+#: includes/class-soli-faq-post-type.php:97
 msgid "Edit Topic"
 msgstr "Onderwerp bewerken"
 
-#: includes/class-soli-faq-post-type.php:81
+#: includes/class-soli-faq-post-type.php:98
 msgid "Add New Topic"
 msgstr "Nieuw onderwerp toevoegen"
 
-#: includes/class-soli-faq-post-type.php:82
+#: includes/class-soli-faq-post-type.php:99
 msgid "Search Topics"
 msgstr "Onderwerpen zoeken"
 
-#: includes/class-soli-faq-post-type.php:83
+#: includes/class-soli-faq-post-type.php:100
 msgid "No Topics Found"
 msgstr "Geen onderwerpen gevonden"
 
-#: includes/class-soli-faq-visibility.php:110
+#: includes/class-soli-faq-visibility.php:113
 msgid "FAQs are only visible to members. Please log in to view them."
 msgstr "FAQ's zijn alleen zichtbaar voor leden. Log in om ze te bekijken."
 
-#: includes/class-soli-faq-visibility.php:111
+#: includes/class-soli-faq-visibility.php:114
 msgid "Forbidden"
 msgstr "Verboden"
 
-#: includes/class-soli-faq-visibility.php:139
+#: includes/class-soli-faq-visibility.php:144
 msgid "FAQs are only visible to members."
 msgstr "FAQ's zijn alleen zichtbaar voor leden."
 
@@ -236,9 +236,25 @@ msgstr "Iedereen kan deze vraag lezen, ook zonder in te loggen."
 msgid "Displays the latest FAQs (members-only frequently asked questions)."
 msgstr "Toont de nieuwste FAQ's (alleen zichtbaar voor leden)."
 
-#: build/search/index.js:1
+#: build/list/index.js:1
+msgid "No questions in this topic."
+msgstr "Geen vragen in dit onderwerp."
+
+#: build/list/index.js:1 build/search/index.js:1
 msgid "Settings"
 msgstr "Instellingen"
+
+#: build/list/index.js:1
+msgid "Number of questions"
+msgstr "Aantal vragen"
+
+#: build/list/index.js:1
+msgid "0 shows all questions."
+msgstr "0 toont alle vragen."
+
+#: build/list/index.js:1
+msgid "Open the first question"
+msgstr "Eerste vraag openklappen"
 
 #: build/search/index.js:1
 msgid "Show topic filter"
@@ -268,6 +284,31 @@ msgstr "Vragen per pagina"
 msgid "0 shows all questions on one page."
 msgstr "Bij 0 staan alle vragen op één pagina."
 
+#: build/list/block.json
+msgctxt "block title"
+msgid "FAQ list"
+msgstr "FAQ-lijst"
+
+#: build/list/block.json
+msgctxt "block description"
+msgid "The FAQs of one topic as questions that fold open to their answer."
+msgstr "De veelgestelde vragen van één onderwerp, uit te klappen naar het antwoord."
+
+#: build/list/block.json build/search/block.json
+msgctxt "block keyword"
+msgid "faq"
+msgstr "faq"
+
+#: build/list/block.json build/search/block.json
+msgctxt "block keyword"
+msgid "veelgestelde vragen"
+msgstr "veelgestelde vragen"
+
+#: build/list/block.json
+msgctxt "block keyword"
+msgid "accordion"
+msgstr "uitklappen"
+
 #: build/search/block.json
 msgctxt "block title"
 msgid "FAQ search"
@@ -279,16 +320,6 @@ msgid "Search field, topic filter and results for the members-only FAQs."
 msgstr ""
 "Zoekveld, onderwerpfilter en resultaten voor de veelgestelde vragen voor "
 "leden."
-
-#: build/search/block.json
-msgctxt "block keyword"
-msgid "faq"
-msgstr "faq"
-
-#: build/search/block.json
-msgctxt "block keyword"
-msgid "veelgestelde vragen"
-msgstr "veelgestelde vragen"
 
 #: build/search/block.json
 msgctxt "block keyword"

@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "soli-faq/list",
+	"version": "0.1.0",
+	"title": "FAQ list",
+	"category": "widgets",
+	"icon": "editor-help",
+	"description": "The FAQs of one topic as questions that fold open to their answer.",
+	"keywords": [
+		"faq",
+		"veelgestelde vragen",
+		"accordion"
+	],
+	"textdomain": "soli-faq",
+	"attributes": {
+		"topic": {
+			"type": "string",
+			"default": ""
+		},
+		"limit": {
+			"type": "number",
+			"default": 0
+		},
+		"openFirst": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php",
+	"style": "file:./style-index.css"
+}

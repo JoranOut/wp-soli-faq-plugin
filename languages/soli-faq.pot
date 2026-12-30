@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T19:21:42+00:00\n"
+"POT-Creation-Date: 2026-12-30T12:50:27+00:00\n"
 "Project-Id-Version: Soli FAQ Plugin 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-soli-faq-plugin\n"
 "X-Domain: soli-faq\n"
@@ -124,88 +124,90 @@ msgstr ""
 
 #: build/search/render.php:152
 #: build/search/render.php:153
-#: includes/class-soli-faq-post-type.php:77
+#: includes/class-soli-faq-post-type.php:94
 msgid "Topics"
 msgstr ""
 
 #: build/search/render.php:160
+#: build/list/index.js:1
 msgid "All topics"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:30
+#: includes/class-soli-faq-post-type.php:32
 #: build/index.js:1
 msgid "FAQs"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:31
+#: includes/class-soli-faq-post-type.php:33
 msgid "FAQ"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:32
+#: includes/class-soli-faq-post-type.php:34
 msgid "Add FAQ"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:33
+#: includes/class-soli-faq-post-type.php:35
 msgid "Add New FAQ"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:34
+#: includes/class-soli-faq-post-type.php:36
 msgid "View FAQ"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:35
+#: includes/class-soli-faq-post-type.php:37
 msgid "Edit FAQ"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:36
+#: includes/class-soli-faq-post-type.php:38
 msgid "Insert into FAQ"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:37
+#: includes/class-soli-faq-post-type.php:39
 msgid "Search FAQs"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:38
+#: includes/class-soli-faq-post-type.php:40
 msgid "No FAQs Found"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:46
+#: includes/class-soli-faq-post-type.php:48
 msgid "Members-only frequently asked questions"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:78
+#: includes/class-soli-faq-post-type.php:95
+#: build/list/index.js:1
 msgid "Topic"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:79
+#: includes/class-soli-faq-post-type.php:96
 msgid "All Topics"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:80
+#: includes/class-soli-faq-post-type.php:97
 msgid "Edit Topic"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:81
+#: includes/class-soli-faq-post-type.php:98
 msgid "Add New Topic"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:82
+#: includes/class-soli-faq-post-type.php:99
 msgid "Search Topics"
 msgstr ""
 
-#: includes/class-soli-faq-post-type.php:83
+#: includes/class-soli-faq-post-type.php:100
 msgid "No Topics Found"
 msgstr ""
 
-#: includes/class-soli-faq-visibility.php:110
+#: includes/class-soli-faq-visibility.php:113
 msgid "FAQs are only visible to members. Please log in to view them."
 msgstr ""
 
-#: includes/class-soli-faq-visibility.php:111
+#: includes/class-soli-faq-visibility.php:114
 msgid "Forbidden"
 msgstr ""
 
-#: includes/class-soli-faq-visibility.php:139
+#: includes/class-soli-faq-visibility.php:144
 msgid "FAQs are only visible to members."
 msgstr ""
 
@@ -225,8 +227,25 @@ msgstr ""
 msgid "Displays the latest FAQs (members-only frequently asked questions)."
 msgstr ""
 
+#: build/list/index.js:1
+msgid "No questions in this topic."
+msgstr ""
+
+#: build/list/index.js:1
 #: build/search/index.js:1
 msgid "Settings"
+msgstr ""
+
+#: build/list/index.js:1
+msgid "Number of questions"
+msgstr ""
+
+#: build/list/index.js:1
+msgid "0 shows all questions."
+msgstr ""
+
+#: build/list/index.js:1
+msgid "Open the first question"
 msgstr ""
 
 #: build/search/index.js:1
@@ -257,6 +276,33 @@ msgstr ""
 msgid "0 shows all questions on one page."
 msgstr ""
 
+#: build/list/block.json
+msgctxt "block title"
+msgid "FAQ list"
+msgstr ""
+
+#: build/list/block.json
+msgctxt "block description"
+msgid "The FAQs of one topic as questions that fold open to their answer."
+msgstr ""
+
+#: build/list/block.json
+#: build/search/block.json
+msgctxt "block keyword"
+msgid "faq"
+msgstr ""
+
+#: build/list/block.json
+#: build/search/block.json
+msgctxt "block keyword"
+msgid "veelgestelde vragen"
+msgstr ""
+
+#: build/list/block.json
+msgctxt "block keyword"
+msgid "accordion"
+msgstr ""
+
 #: build/search/block.json
 msgctxt "block title"
 msgid "FAQ search"
@@ -265,16 +311,6 @@ msgstr ""
 #: build/search/block.json
 msgctxt "block description"
 msgid "Search field, topic filter and results for the members-only FAQs."
-msgstr ""
-
-#: build/search/block.json
-msgctxt "block keyword"
-msgid "faq"
-msgstr ""
-
-#: build/search/block.json
-msgctxt "block keyword"
-msgid "veelgestelde vragen"
 msgstr ""
 
 #: build/search/block.json
